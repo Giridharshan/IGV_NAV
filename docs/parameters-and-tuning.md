@@ -11,7 +11,7 @@ Because hardware configuration is pushed from the ROS 2 host to the ESP32-S3 on 
 - [3. Hardware & Firmware Parameters (`esp32_hardware_params.yaml`)](#3-hardware--firmware-parameters-esp32_hardware_paramsyaml)
 - [4. Kinematics & Controller Parameters (`rover_params.yaml`)](#4-kinematics--controller-parameters-rover_paramsyaml)
 - [5. `ros2_control` & URDF Files](#5-ros2_control--urdf-files)
-- [6. Step-by-Step Calibration Workflows](#6-step-by-step-calibration-workflows)
+- [6. Calibration & Parameter Reference](#6-calibration--parameter-reference)
 
 ---
 
@@ -21,8 +21,8 @@ Because hardware configuration is pushed from the ROS 2 host to the ESP32-S3 on 
 | :--- | :--- | :--- |
 | [`rocker_bogie_hardware/config/esp32_hardware_params.yaml`](../rocker_bogie_hardware/config/esp32_hardware_params.yaml) | Serial port, ESP32-S3 GPIOs, encoder ticks, motor/encoder signs, PID gains, watchdog, IMU settings | No with `--symlink-install` (else `colcon build`) |
 | [`rocker_bogie_control/config/rover_params.yaml`](../rocker_bogie_control/config/rover_params.yaml) | Rover geometry (`d1..d4`, `wheel_radius`), Ackermann limits, topics, steering guard, odometry/TF | No with `--symlink-install` (else `colcon build`) |
-| [`rocker_bogie_hardware/config/hardware_controllers.yaml`](../rocker_bogie_hardware/config/hardware_controllers.yaml) | `controller_manager` rate (`100 Hz`), `wheel_controller`, `imu_broadcaster` | No with `--symlink-install` |
-| [`rocker_bogie_control/config/controllers.yaml`](../rocker_bogie_control/config/controllers.yaml) | Controller config including `steering_controller` (for full 6-drive / 4-steer setup) | No with `--symlink-install` |
+| [`rocker_bogie_hardware/config/hardware_controllers.yaml`](../rocker_bogie_hardware/config/hardware_controllers.yaml) | `controller_manager` rate (`100 Hz`), `wheel_controller`, `imu_broadcaster` (loaded by `hardware.launch.py`) | No with `--symlink-install` |
+| [`rocker_bogie_control/config/controllers.yaml`](../rocker_bogie_control/config/controllers.yaml) | Reference template including `steering_controller` for a future 6-drive / 4-steer setup (not loaded by `hardware.launch.py`) | No with `--symlink-install` |
 | [`rocker_bogie_hardware/urdf/rover.urdf.xacro`](../rocker_bogie_hardware/urdf/rover.urdf.xacro) | Physical URDF link dimensions and wheel joint definitions | No with `--symlink-install` |
 
 > **Tip:** Building once with `colcon build --symlink-install` lets YAML/launch/Python edits take effect on the next `ros2 launch` without rebuilding.
@@ -153,7 +153,7 @@ All parameters sit under `rocker_bogie_controller.ros__parameters`:
 
 ---
 
-## 6. Step-by-Step Calibration Workflows
+## 6. Calibration & Parameter Reference
 
 ### A. Verify `motor_dir_sign` and `encoder_sign`
 
@@ -175,20 +175,16 @@ All parameters sit under `rocker_bogie_controller.ros__parameters`:
 
 <br>
 
-### C. Tune PID + Feedforward (`MotorPidBank`)
+### C. Motor PID + Feedforward Parameters (`kp`, `ki`, `kd`, `kff`, `pwm_min_duty`)
 
-Inside `esp32_s3_firmware/src/motor_pid.cpp`, motor duty is computed as:
+Inside `esp32_s3_firmware/src/motor_pid.cpp`, motor duty (`[-1.0, 1.0]`) is computed at `100 Hz` as:
 
 ```text
 duty = kff * target + kp * error + ki * integral - kd * d(measured)/dt  (+ pwm_min_duty kick)
 ```
 
-1. **Start with `kff` (`kp=0, ki=0, kd=0`):** Adjust `kff` so open-loop speed roughly matches target `rad/s`.
-2. **Set `pwm_min_duty` (`0.04–0.12`):** Raise just enough so wheels overcome static friction at low speed commands without buzzing at `0`.
-3. **Add `kp` and `ki`:** Increase `kp` for fast load response, then `ki` to remove steady-state velocity droop.
-4. **Add small `kd` if needed:** Dampens overshoot (derivative acts on measured velocity, avoiding setpoint-step spikes).
-
-> **Tip:** Follow **[Hardware Bringup & Verification Checklist](hardware-bringup-checklist.md)** when bringing up physical motors and encoders for the first time.
+- Tune `kp`, `ki`, `kd`, `kff`, and `pwm_min_duty` (`[0.0, 0.5]`) using your own low-level motor/PID test code, then enter those final values into `rocker_bogie_hardware/config/esp32_hardware_params.yaml`.
+- Changing them in YAML updates the ESP32-S3 on the next `hardware.launch.py` start without reflashing firmware.
 
 <br>
 

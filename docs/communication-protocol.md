@@ -29,7 +29,9 @@ This document explains how velocity commands travel from `/cmd_vel` to the ESP32
 | **Kinematics & Odom** | `rocker_bogie_controller` | `/cmd_vel`, `/joint_states` | `/wheel_controller/commands`, `/steering_controller/commands`, `/odom`, TF | `50 Hz` |
 | **Controller Manager** | `ros2_control_node` | `/wheel_controller/commands` | `Esp32DriveImuHardware::write()` & `read()` | `100 Hz` |
 | **Joint Broadcaster** | `joint_state_broadcaster` | 6 wheel `position` & `velocity` interfaces | `/joint_states` | `100 Hz` |
-| **IMU Broadcaster** | `imu_broadcaster` | `imu_sensor` (10 state interfaces) | IMU message (`sensor_msgs/msg/Imu`) | `100 Hz` |
+| **IMU Broadcaster** | `imu_broadcaster` | `imu_sensor` (10 state interfaces) | `/imu_broadcaster/imu` (`sensor_msgs/msg/Imu`) | `100 Hz` |
+
+> **Current Odom Behavior:** `rocker_bogie_controller` (`process_joint_state()`) currently waits for both wheel velocities **and** steering joint positions in `/joint_states` before publishing `/odom` + TF; since the current 6-drive + IMU hardware URDF has no steering joints yet, `/odom` will remain inactive until steering joints or a straight-wheel fallback are added.
 
 <br>
 

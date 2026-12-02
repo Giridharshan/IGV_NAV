@@ -46,12 +46,14 @@ git sparse-checkout set esp32_s3_firmware
 
 ## 3. Flash the ESP32-S3 Firmware (PlatformIO)
 
-1. Install PlatformIO and allow USB serial access:
+1. Install PlatformIO via `pipx` (Ubuntu 24.04 blocks `pip install --user` due to PEP 668) or use the PlatformIO IDE extension, and allow USB serial access:
    ```bash
-   pip install --user platformio
+   sudo apt install -y pipx
+   pipx install platformio
+   pipx ensurepath
    sudo usermod -aG dialout $USER
    ```
-   *(Log out and log back in if you just added yourself to `dialout`.)*
+   *(Log out and log back in after `dialout` / `pipx ensurepath`.)*
 
 2. Plug the ESP32-S3 into your laptop's **native USB-CDC port** (GPIO 19/20 on DevKitC-1, not the UART bridge port) and flash:
    ```bash
@@ -109,7 +111,7 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard
 
 <br>
 
-### Terminal 3 — Laptop: Inspect Live Feedback (`rad/s`, `/odom`, `rqt_plot`)
+### Terminal 3 — Laptop: Inspect Live Feedback (`rad/s`, `/joint_states`, `rqt_plot`)
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -117,10 +119,10 @@ source /opt/ros/jazzy/setup.bash
 ros2 topic list
 ros2 topic hz /joint_states
 ros2 topic echo /joint_states
-ros2 topic echo /odom
+ros2 topic echo /wheel_controller/commands
 ```
 
-You can also plot commanded vs. measured wheel angular velocity (`rad/s`) directly with `rqt_plot`:
+You can also plot commanded vs. measured wheel angular velocity (`rad/s`) directly with `rqt_plot` (check `ros2 topic echo /joint_states` `name` order so the `velocity[i]` index matches `data[0]`):
 
 ```bash
 ros2 run rqt_plot rqt_plot \

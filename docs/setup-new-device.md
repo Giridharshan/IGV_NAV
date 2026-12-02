@@ -109,11 +109,15 @@ ls -l /dev/ttyACM*
 
 ## 5. Build & Flash the ESP32-S3 Firmware
 
-Install PlatformIO Core CLI if you don't already have it (or use the PlatformIO extension in your IDE):
+Install PlatformIO Core CLI using `pipx` (Ubuntu 24.04 blocks `pip install --user` due to PEP 668) or use the PlatformIO extension in your IDE:
 
 ```bash
-pip install --user platformio
+sudo apt install -y pipx
+pipx install platformio
+pipx ensurepath
 ```
+
+*(Open a new terminal after `pipx ensurepath` if `pio` isn't found immediately.)*
 
 <br>
 
@@ -202,8 +206,10 @@ source ~/ros2_ws/IGV/install/setup.bash
 
 ros2 topic list
 ros2 topic echo /joint_states
-ros2 topic echo /odom
+ros2 topic echo /wheel_controller/commands
 ```
+
+*(Note: `/odom` publishing in `controller_node.py` currently waits for steering joints in `/joint_states`, which are not yet wired in the 6-drive + IMU hardware URDF.)*
 
 ---
 
