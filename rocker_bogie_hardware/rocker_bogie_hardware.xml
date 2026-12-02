@@ -1,0 +1,9 @@
+<library path="rocker_bogie_hardware">
+  <class name="rocker_bogie_hardware/Esp32DriveImuHardware"
+         type="rocker_bogie_hardware::Esp32DriveImuHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      ros2_control SystemInterface plugin communicating with an ESP32-S3 over USB-CDC for 6 DIR+PWM drive motors, 6 A/B quadrature encoders, and an I2C IMU.
+    </description>
+  </class>
+</library>

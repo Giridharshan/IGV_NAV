@@ -1,0 +1,57 @@
+rocker_bogie_controller:
+  ros__parameters:
+    rover:
+      d1: 0.177                  # [m] half-track from centerline to corner steering pivots
+      d2: 0.310                  # [m] longitudinal distance from middle axle to rear pivots
+      d3: 0.274                  # [m] longitudinal distance from middle axle to front pivots
+      d4: 0.253                  # [m] half-track from centerline to middle wheels
+      wheel_radius: 0.075        # [m]
+      min_turning_radius: 0.45   # [m]
+      max_turning_radius: 25.0   # [m] curves flatter than this snap to straight driving
+      max_steering_angle: 1.15   # [rad] servo travel limit (~65.9 deg)
+      max_wheel_angular_vel: 23.35  # [rad/s] (~223 RPM)
+      linear_deadband: 0.001     # [m/s]
+      angular_deadband: 0.001    # [rad/s]
+
+    cmd_vel_topic: "/cmd_vel"
+    use_stamped_vel: false       # set true if Nav2 / teleop publishes TwistStamped
+    wheel_commands_topic: "/wheel_controller/commands"
+    steering_commands_topic: "/steering_controller/commands"
+    joint_states_topic: "/joint_states"
+    odom_topic: "/odom"
+
+    # Order: [left_front, left_middle, left_back, right_front, right_middle, right_back]
+    wheel_joints:
+      - front_wheel_joint_left
+      - middle_wheel_joint_left
+      - rear_wheel_joint_left
+      - front_wheel_joint_right
+      - middle_wheel_joint_right
+      - rear_wheel_joint_right
+    wheel_direction_signs: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+    # Order: [left_front, left_back, right_front, right_back]
+    steering_joints:
+      - front_wheel_joint_L
+      - rear_wheel_joint_L
+      - front_wheel_joint_R
+      - rear_wheel_joint_R
+    steering_direction_signs: [1.0, 1.0, 1.0, 1.0]
+
+    control_rate_hz: 50.0
+    cmd_vel_timeout: 0.5         # [s] watchdog drops wheel velocities to 0 if /cmd_vel stalls
+    center_steering_on_stop: false
+    max_wheel_accel: 0.0         # [rad/s^2] 0.0 disables wheel slew ramping
+
+    steering_guard_enabled: true
+    steering_align_full_speed_tol: 0.08  # [rad] full drive speed within ~4.6 deg
+    steering_align_hold_tol: 0.30        # [rad] hold drive wheels at 0 above ~17.2 deg
+    require_joint_states_for_drive: false
+
+    enable_odometry: true
+    publish_tf: true             # set false if fusing /odom + IMU with robot_localization EKF
+    odom_frame_id: "odom"
+    base_frame_id: "base_footprint"
+    max_odom_dt: 0.5
+    pose_covariance_diagonal: [0.01, 0.01, 1000000.0, 1000000.0, 1000000.0, 0.03]
+    twist_covariance_diagonal: [0.01, 1000000.0, 1000000.0, 1000000.0, 1000000.0, 0.03]

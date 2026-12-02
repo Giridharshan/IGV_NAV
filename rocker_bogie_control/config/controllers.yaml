@@ -1,0 +1,30 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    wheel_controller:
+      type: velocity_controllers/JointGroupVelocityController
+
+    steering_controller:
+      type: position_controllers/JointGroupPositionController
+
+wheel_controller:
+  ros__parameters:
+    joints:
+      - front_wheel_joint_left
+      - middle_wheel_joint_left
+      - rear_wheel_joint_left
+      - front_wheel_joint_right
+      - middle_wheel_joint_right
+      - rear_wheel_joint_right
+
+steering_controller:
+  ros__parameters:
+    joints:
+      - front_wheel_joint_L
+      - rear_wheel_joint_L
+      - front_wheel_joint_R
+      - rear_wheel_joint_R

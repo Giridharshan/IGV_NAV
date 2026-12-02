@@ -1,0 +1,35 @@
+# Serial connection to ESP32-S3 native USB-CDC
+serial_port: "/dev/ttyACM0"
+baud_rate: 921600
+handshake_timeout_ms: 2000
+max_comm_errors: 10
+
+# ESP32-S3 GPIO pin assignments — order: [FL, ML, RL, FR, MR, RR]
+# Avoid USB (19,20), Flash/Octal-PSRAM (26-37), and strapping pins (0,3,45,46)
+pwm_pins:   [4, 5, 6, 7, 15, 16]
+dir_pins:   [17, 18, 8, 9, 10, 11]
+enc_a_pins: [1, 41, 39, 38, 13, 21]
+enc_b_pins: [2, 42, 40, 12, 14, 47]
+i2c_sda_pin: 43
+i2c_scl_pin: 44
+
+# Mechanical & wiring calibration (per run)
+# Tip: set ticks_per_rev to 6.2831853 (2*pi) to read raw encoder ticks on /joint_states
+ticks_per_rev: 3007.2
+motor_dir_sign: [1, 1, 1, 1, 1, 1]   # +1 or -1 per wheel [FL, ML, RL, FR, MR, RR]
+encoder_sign:   [1, 1, 1, 1, 1, 1]   # +1 or -1 per wheel [FL, ML, RL, FR, MR, RR]
+
+# Velocity PID + feedforward (shared across all 6 drive motors)
+kp: 0.12
+ki: 0.35
+kd: 0.002
+kff: 0.04
+pwm_min_duty: 0.06                   # static friction kick [0..0.5]
+cmd_timeout_ms: 300                  # motor safety watchdog [ms]
+
+# I2C IMU settings & calibration offsets
+imu_type: "auto"                     # auto | mpu6050 | bno055 | icm20948 | none
+imu_i2c_addr: 0                      # 0 = probe default address
+imu_gyro_bias:  [0.0, 0.0, 0.0]      # [rad/s]
+imu_accel_bias: [0.0, 0.0, 0.0]      # [m/s^2]
+imu_mount_rpy:  [0.0, 0.0, 0.0]      # [rad] PCB orientation relative to imu_link

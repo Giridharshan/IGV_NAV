@@ -1,0 +1,19 @@
+# ROS 2 / colcon workspace outputs
+build/
+install/
+log/
+
+# Python / pytest caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# PlatformIO firmware build artifacts (esp32_s3_firmware)
+.pio/
+
+# Local IDE settings (contains machine-specific absolute path)
+.vscode/
+
+# Cloned NASA JPL upstream reference repos (already have their own .git)
+open-source-rover/
+osr-rover-code/
