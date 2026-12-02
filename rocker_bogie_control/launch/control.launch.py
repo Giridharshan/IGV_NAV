@@ -33,6 +33,11 @@ def generate_launch_description():
             default_value='false',
             description='Subscribe to geometry_msgs/TwistStamped instead of Twist',
         ),
+        DeclareLaunchArgument(
+            'publish_tf',
+            default_value='true',
+            description='Publish odom -> base_footprint TF (set false when running EKF)',
+        ),
         Node(
             package='rocker_bogie_control',
             executable='rocker_bogie_controller',
@@ -47,6 +52,9 @@ def generate_launch_description():
                     'cmd_vel_topic': LaunchConfiguration('cmd_vel_topic'),
                     'use_stamped_vel': ParameterValue(
                         LaunchConfiguration('use_stamped_vel'), value_type=bool
+                    ),
+                    'publish_tf': ParameterValue(
+                        LaunchConfiguration('publish_tf'), value_type=bool
                     ),
                 },
             ],

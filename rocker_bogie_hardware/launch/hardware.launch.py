@@ -50,6 +50,11 @@ def generate_launch_description():
         default_value='false',
         description='Use simulation clock (false for real ESP32-S3 hardware)',
     )
+    publish_odom_tf_arg = DeclareLaunchArgument(
+        'publish_odom_tf',
+        default_value='true',
+        description='Have rocker_bogie_control publish odom -> base_footprint TF (set false when using EKF)',
+    )
 
     robot_description = ParameterValue(
         Command([
@@ -113,7 +118,10 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(ctrl_share, 'launch', 'control.launch.py')
         ),
-        launch_arguments={'use_sim_time': LaunchConfiguration('use_sim_time')}.items(),
+        launch_arguments={
+            'use_sim_time': LaunchConfiguration('use_sim_time'),
+            'publish_tf': LaunchConfiguration('publish_odom_tf'),
+        }.items(),
         condition=IfCondition(LaunchConfiguration('launch_control_node')),
     )
 
@@ -124,6 +132,7 @@ def generate_launch_description():
         controllers_arg,
         launch_control_arg,
         use_sim_time_arg,
+        publish_odom_tf_arg,
         robot_state_publisher,
         ros2_control_node,
         joint_state_broadcaster_spawner,
