@@ -39,7 +39,6 @@ ROS 2 Jazzy (`ament_python`) kinematics, steering-alignment guard, and wheel odo
 | `rocker_bogie_control/kinematics.py` | Pure ROS-agnostic kinematics, steering guard, rate limiter, and RK2 odometry math |
 | `rocker_bogie_control/controller_node.py` | `RockerBogieControllerNode` (`rocker_bogie_controller` executable) |
 | `config/rover_params.yaml` | Rover dimensions, topic names, direction signs, guard tolerances, and odometry config |
-| `config/controllers.yaml` | Full 6-wheel + 4-steering `ros2_control` controller configuration |
 | `launch/control.launch.py` | Launches `rocker_bogie_controller` with overridable arguments |
 | `resource/rocker_bogie_control` | ROS 2 `ament_index` package registration marker for `ament_python` |
 | `test/test_kinematics.py` & `test/test_controller_node.py` | Unit tests for math and ROS 2 node pub/sub behavior |
@@ -48,15 +47,15 @@ ROS 2 Jazzy (`ament_python`) kinematics, steering-alignment guard, and wheel odo
 
 ## Usage
 
-Note that `control.launch.py` defaults `use_sim_time` to `true` (for Gazebo simulation). When running without a simulation `/clock`, pass `use_sim_time:=false`:
+`control.launch.py` defaults `use_sim_time` to `false` (for real hardware). Pass `use_sim_time:=true` when running in Gazebo, and `publish_tf:=false` when `robot_localization` EKF is publishing `odom -> base_footprint`:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
-ros2 launch rocker_bogie_control control.launch.py use_sim_time:=false
+ros2 launch rocker_bogie_control control.launch.py
 ```
 
-*(When using real hardware, `rocker_bogie_hardware/launch/hardware.launch.py` already includes `control.launch.py` with `use_sim_time:=false`.)*
+*(When using real hardware, `rocker_bogie_hardware/launch/hardware.launch.py` already includes `control.launch.py`.)*
 
 ---
 

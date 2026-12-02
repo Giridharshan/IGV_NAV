@@ -14,8 +14,8 @@ Wheel coordinates relative to the middle-axle center (0, 0):
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
+import math
 from typing import Optional, Sequence, Tuple
 
 

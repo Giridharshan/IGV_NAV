@@ -9,10 +9,6 @@ from geometry_msgs.msg import TransformStamped, Twist, TwistStamped
 from nav_msgs.msg import Odometry
 import rclpy
 from rclpy.node import Node
-from sensor_msgs.msg import JointState
-from std_msgs.msg import Float64MultiArray
-import tf2_ros
-
 from rocker_bogie_control.kinematics import (
     OdometryState,
     RockerBogieKinematics,
@@ -20,6 +16,9 @@ from rocker_bogie_control.kinematics import (
     SteeringAngles,
     WheelVelocities,
 )
+from sensor_msgs.msg import JointState
+from std_msgs.msg import Float64MultiArray
+import tf2_ros
 
 
 _DEFAULT_WHEEL_JOINTS = [

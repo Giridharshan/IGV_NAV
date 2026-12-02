@@ -8,10 +8,9 @@ from nav_msgs.msg import Odometry
 import pytest
 import rclpy
 from rclpy.parameter import Parameter
+from rocker_bogie_control.controller_node import RockerBogieControllerNode
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64MultiArray
-
-from rocker_bogie_control.controller_node import RockerBogieControllerNode
 
 
 @pytest.fixture(scope='module', autouse=True)
