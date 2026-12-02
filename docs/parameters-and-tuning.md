@@ -188,6 +188,8 @@ duty = kff * target + kp * error + ki * integral - kd * d(measured)/dt  (+ pwm_m
 3. **Add `kp` and `ki`:** Increase `kp` for fast load response, then `ki` to remove steady-state velocity droop.
 4. **Add small `kd` if needed:** Dampens overshoot (derivative acts on measured velocity, avoiding setpoint-step spikes).
 
+> **Tip:** Follow **[Hardware Bringup & Verification Checklist](hardware-bringup-checklist.md)** when bringing up physical motors and encoders for the first time.
+
 <br>
 
 ### D. Calibrate IMU Bias & Mounting Orientation

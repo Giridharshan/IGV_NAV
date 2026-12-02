@@ -61,7 +61,10 @@ Each topic has its own dedicated guide inside `docs/` so you can jump straight t
 
 | Guide | What You Will Learn |
 | :--- | :--- |
-| **[Setup on a New Device](docs/setup-new-device.md)** | Installing ROS 2 Jazzy & PlatformIO, serial permissions, flashing the ESP32-S3, building with `colcon`, launching, and teleop |
+| **[Setup on a New Device](docs/setup-new-device.md)** | Full single-machine setup: ROS 2 Jazzy, PlatformIO ESP32-S3 flashing, `colcon build`, and teleop |
+| **[Setup on a Raspberry Pi (No ESP32 Firmware)](docs/setup-raspberry-pi.md)** | Sparse-clone **only** the ROS 2 packages onto the onboard Pi (runs nav + hardware; skips `esp32_s3_firmware/` and PlatformIO) |
+| **[Setup on a Laptop (Flash + SSH / ROS 2 Tools)](docs/setup-laptop.md)** | Sparse-clone firmware on your laptop for PlatformIO flashing, plus SSH + standard Wi-Fi teleop/topic tools |
+| **[Hardware Bringup Checklist](docs/hardware-bringup-checklist.md)** | Step-by-step bench verification for teammates when hardware arrives (flash, serial, topics, wheel/encoder signs) |
 | **[Communication & Protocol](docs/communication-protocol.md)** | End-to-end ROS 2 topic flow, USB-CDC COBS framing, CRC-16/CRC-32 integrity, startup handshake, auto-recovery, and watchdogs |
 | **[Parameters & Tuning](docs/parameters-and-tuning.md)** | Full breakdown of every YAML parameter, launch overrides, encoder/motor calibration, PID tuning, and IMU offsets |
 | **[Conveniences, Testing & Troubleshooting](docs/conveniences-and-testing.md)** | Built-in quality-of-life features ("easiness"), hardware-free PTY & unit tests, and quick fixes for common issues |
@@ -70,7 +73,9 @@ Each topic has its own dedicated guide inside `docs/` so you can jump straight t
 
 ## Quick Start
 
-> For full step-by-step instructions on a fresh machine, see **[Setup on a New Device](docs/setup-new-device.md)**.
+> **Two-device workflow (Laptop + Raspberry Pi)?**  
+> Use **[Setup on a Laptop](docs/setup-laptop.md)** to flash `esp32_s3_firmware` with PlatformIO and teleop/monitor over Wi-Fi alongside SSH, while the Pi uses **[Setup on a Raspberry Pi](docs/setup-raspberry-pi.md)** to run the full ROS 2 + navigation stack without PlatformIO.  
+> First time bringing up physical hardware? Follow the **[Hardware Bringup Checklist](docs/hardware-bringup-checklist.md)**. For a single-machine setup, see **[Setup on a New Device](docs/setup-new-device.md)**.
 
 ### 1. Flash the ESP32-S3 (once)
 

@@ -1,6 +1,12 @@
 # Setup on a New Device
 
-This guide walks you through setting up the `IGV_NAV` stack on a fresh Ubuntu machine (laptop, onboard computer, or Raspberry Pi) and flashing the ESP32-S3 microcontroller for the first time.
+This guide walks you through setting up the full `IGV_NAV` stack on a fresh Ubuntu machine and flashing the ESP32-S3 microcontroller for the first time.
+
+> [!TIP]
+> **Using a Laptop + Raspberry Pi Split?**  
+> - **On the Raspberry Pi (runs ROS 2 + Navigation):** Use **[Setup on a Raspberry Pi (ROS 2 Only)](setup-raspberry-pi.md)** to sparse-clone only `rocker_bogie_hardware` and `rocker_bogie_control`—no PlatformIO needed on the Pi.  
+> - **On your Laptop (PlatformIO Flash + SSH / Wi-Fi Tools):** Use **[Setup on a Laptop](setup-laptop.md)** to flash `esp32_s3_firmware` and run standard ROS 2 teleop/inspection tools alongside SSH.  
+> - **Testing freshly arrived hardware?** Follow the **[Hardware Bringup Checklist](hardware-bringup-checklist.md)**.
 
 ---
 
