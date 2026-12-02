@@ -6,4 +6,11 @@
       ros2_control SystemInterface plugin communicating with an ESP32-S3 over USB-CDC for 6 DIR+PWM drive motors, 6 A/B quadrature encoders, and an I2C IMU.
     </description>
   </class>
+  <class name="rocker_bogie_hardware/St3215SteeringHardware"
+         type="rocker_bogie_hardware::St3215SteeringHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      ros2_control SystemInterface plugin for 4 Waveshare/Feetech ST3215 serial bus steering servos.
+    </description>
+  </class>
 </library>

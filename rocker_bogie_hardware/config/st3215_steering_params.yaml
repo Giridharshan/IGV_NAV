@@ -1,0 +1,12 @@
+# Waveshare / Feetech ST3215 serial bus steering configuration.
+# Joint order: [front_left, rear_left, front_right, rear_right]
+
+st3215_steering:
+  serial_port: "/dev/servo_bus"
+  baud_rate: 1000000
+  servo_ids: [1, 2, 3, 4]
+  center_ticks: [2048, 2048, 2048, 2048]
+  direction_signs: [1, 1, 1, 1]
+  speed_ticks_per_sec: 2400
+  read_timeout_ms: 5
+  read_feedback_divider: 2  # 50 Hz feedback on a 100 Hz controller_manager loop

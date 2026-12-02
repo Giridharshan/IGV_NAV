@@ -59,4 +59,33 @@
     </ros2_control>
   </xacro:macro>
 
+  <xacro:macro name="st3215_steering_ros2_control" params="config_file">
+    <ros2_control name="St3215SteeringSystem" type="system">
+      <hardware>
+        <plugin>rocker_bogie_hardware/St3215SteeringHardware</plugin>
+        <param name="config_file">${config_file}</param>
+      </hardware>
+
+      <joint name="front_steer_joint_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+
+      <joint name="rear_steer_joint_left">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+
+      <joint name="front_steer_joint_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+
+      <joint name="rear_steer_joint_right">
+        <command_interface name="position"/>
+        <state_interface name="position"/>
+      </joint>
+    </ros2_control>
+  </xacro:macro>
+
 </robot>

@@ -4,6 +4,9 @@
   <xacro:arg
     name="config_file"
     default="$(find rocker_bogie_hardware)/config/esp32_hardware_params.yaml"/>
+  <xacro:arg
+    name="steering_config_file"
+    default="$(find rocker_bogie_hardware)/config/st3215_steering_params.yaml"/>
   <xacro:arg name="enable_steering" default="false"/>
 
   <xacro:include filename="$(find rocker_bogie_hardware)/urdf/rover.ros2_control.xacro"/>
@@ -170,5 +173,9 @@
     parent_link="base_link" x="0.0" y="${-d4}" z="${-chassis_height_above_axle}"/>
 
   <xacro:esp32_drive_imu_ros2_control config_file="$(arg config_file)"/>
+
+  <xacro:if value="$(arg enable_steering)">
+    <xacro:st3215_steering_ros2_control config_file="$(arg steering_config_file)"/>
+  </xacro:if>
 
 </robot>

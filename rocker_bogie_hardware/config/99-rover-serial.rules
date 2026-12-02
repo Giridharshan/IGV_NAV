@@ -1,0 +1,4 @@
+# Persistent symlinks for ESP32-S3 and Waveshare USB-TTL servo adapter.
+# Install: sudo cp 99-rover-serial.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", SYMLINK+="esp32", MODE="0666"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", SYMLINK+="servo_bus", MODE="0666"

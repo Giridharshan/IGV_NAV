@@ -16,6 +16,7 @@ def generate_launch_description():
     ctrl_share = get_package_share_directory('rocker_bogie_control')
 
     default_hw_params = os.path.join(hw_share, 'config', 'esp32_hardware_params.yaml')
+    default_steering_params = os.path.join(hw_share, 'config', 'st3215_steering_params.yaml')
     default_controllers = os.path.join(hw_share, 'config', 'hardware_controllers.yaml')
     default_urdf = os.path.join(desc_share, 'urdf', 'rover.urdf.xacro')
 
@@ -23,6 +24,16 @@ def generate_launch_description():
         'hardware_params_file',
         default_value=default_hw_params,
         description='YAML calibration/pin file pushed to ESP32-S3 during on_configure()',
+    )
+    steering_params_arg = DeclareLaunchArgument(
+        'steering_params_file',
+        default_value=default_steering_params,
+        description='YAML config file for ST3215 steering servo bus',
+    )
+    enable_steering_arg = DeclareLaunchArgument(
+        'enable_steering',
+        default_value='false',
+        description='Enable 4-corner ST3215 steering ros2_control plugin and controller',
     )
     controllers_arg = DeclareLaunchArgument(
         'controllers_file',
@@ -46,6 +57,10 @@ def generate_launch_description():
             default_urdf,
             ' config_file:=',
             LaunchConfiguration('hardware_params_file'),
+            ' steering_config_file:=',
+            LaunchConfiguration('steering_params_file'),
+            ' enable_steering:=',
+            LaunchConfiguration('enable_steering'),
         ]),
         value_type=str,
     )
@@ -79,6 +94,14 @@ def generate_launch_description():
         output='screen',
     )
 
+    steering_controller_spawner = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=['steering_controller', '--controller-manager', '/controller_manager'],
+        output='screen',
+        condition=IfCondition(LaunchConfiguration('enable_steering')),
+    )
+
     imu_broadcaster_spawner = Node(
         package='controller_manager',
         executable='spawner',
@@ -96,6 +119,8 @@ def generate_launch_description():
 
     return LaunchDescription([
         hardware_params_arg,
+        steering_params_arg,
+        enable_steering_arg,
         controllers_arg,
         launch_control_arg,
         use_sim_time_arg,
@@ -103,6 +128,7 @@ def generate_launch_description():
         ros2_control_node,
         joint_state_broadcaster_spawner,
         wheel_controller_spawner,
+        steering_controller_spawner,
         imu_broadcaster_spawner,
         rocker_bogie_control_launch,
     ])
