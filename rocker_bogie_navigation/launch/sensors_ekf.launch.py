@@ -24,6 +24,11 @@ def generate_launch_description():
         default_value='true',
         description='Start RealSense D435i driver (set false in simulation)',
     )
+    launch_ekf_arg = DeclareLaunchArgument(
+        'launch_ekf',
+        default_value='true',
+        description='Start robot_localization EKF node',
+    )
     realsense_params_arg = DeclareLaunchArgument(
         'realsense_params_file',
         default_value=default_realsense,
@@ -77,11 +82,13 @@ def generate_launch_description():
             LaunchConfiguration('ekf_params_file'),
             {'use_sim_time': use_sim_time},
         ],
+        condition=IfCondition(LaunchConfiguration('launch_ekf')),
     )
 
     return LaunchDescription([
         use_sim_time_arg,
         launch_camera_arg,
+        launch_ekf_arg,
         realsense_params_arg,
         ekf_params_arg,
         realsense_node,
