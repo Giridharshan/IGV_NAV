@@ -31,10 +31,10 @@ _DEFAULT_WHEEL_JOINTS = [
     'rear_wheel_joint_right',
 ]
 _DEFAULT_STEERING_JOINTS = [
-    'front_wheel_joint_L',
-    'rear_wheel_joint_L',
-    'front_wheel_joint_R',
-    'rear_wheel_joint_R',
+    'front_steer_joint_left',
+    'rear_steer_joint_left',
+    'front_steer_joint_right',
+    'rear_steer_joint_right',
 ]
 _DEFAULT_POSE_COV_DIAG = [0.01, 0.01, 1e6, 1e6, 1e6, 0.03]
 _DEFAULT_TWIST_COV_DIAG = [0.01, 1e6, 1e6, 1e6, 1e6, 0.03]

@@ -11,12 +11,13 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
+    desc_share = get_package_share_directory('rocker_bogie_description')
     hw_share = get_package_share_directory('rocker_bogie_hardware')
     ctrl_share = get_package_share_directory('rocker_bogie_control')
 
     default_hw_params = os.path.join(hw_share, 'config', 'esp32_hardware_params.yaml')
     default_controllers = os.path.join(hw_share, 'config', 'hardware_controllers.yaml')
-    default_urdf = os.path.join(hw_share, 'urdf', 'rover.urdf.xacro')
+    default_urdf = os.path.join(desc_share, 'urdf', 'rover.urdf.xacro')
 
     hardware_params_arg = DeclareLaunchArgument(
         'hardware_params_file',

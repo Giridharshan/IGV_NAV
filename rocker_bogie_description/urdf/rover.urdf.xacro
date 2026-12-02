@@ -1,0 +1,174 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rocker_bogie_rover">
+
+  <xacro:arg
+    name="config_file"
+    default="$(find rocker_bogie_hardware)/config/esp32_hardware_params.yaml"/>
+  <xacro:arg name="enable_steering" default="false"/>
+
+  <xacro:include filename="$(find rocker_bogie_hardware)/urdf/rover.ros2_control.xacro"/>
+
+  <!-- Rover dimensions matching rocker_bogie_control/config/rover_params.yaml -->
+  <xacro:property name="d1" value="0.177"/>
+  <xacro:property name="d2" value="0.310"/>
+  <xacro:property name="d3" value="0.274"/>
+  <xacro:property name="d4" value="0.253"/>
+  <xacro:property name="wheel_radius" value="0.075"/>
+  <xacro:property name="wheel_width" value="0.065"/>
+  <xacro:property name="chassis_height_above_axle" value="0.145"/>
+  <xacro:property name="steer_limit" value="1.15"/>
+  <xacro:property name="steer_pivot_offset_z" value="0.045"/>
+
+  <!-- RealSense D435i mounting offset relative to base_link (update with physical measurement) -->
+  <xacro:property name="camera_x" value="0.280"/>
+  <xacro:property name="camera_y" value="0.0"/>
+  <xacro:property name="camera_z" value="0.110"/>
+  <xacro:property name="camera_pitch" value="0.0"/>
+
+  <material name="chassis_gray">
+    <color rgba="0.35 0.38 0.42 1.0"/>
+  </material>
+  <material name="wheel_black">
+    <color rgba="0.12 0.12 0.14 1.0"/>
+  </material>
+  <material name="steer_blue">
+    <color rgba="0.20 0.45 0.75 1.0"/>
+  </material>
+
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius + chassis_height_above_axle}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="-0.018 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.584 0.300 0.160"/>
+      </geometry>
+      <material name="chassis_gray"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.018 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.584 0.300 0.160"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="-0.018 0 0" rpy="0 0 0"/>
+      <mass value="10.0"/>
+      <inertia ixx="0.10" ixy="0.0" ixz="0.0" iyy="0.30" iyz="0.0" izz="0.35"/>
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="imu_link"/>
+
+  <joint name="camera_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="${camera_x} ${camera_y} ${camera_z}" rpy="0 ${camera_pitch} 0"/>
+  </joint>
+
+  <link name="camera_link"/>
+
+  <xacro:macro name="drive_wheel" params="joint_name link_name parent_link x y z">
+    <link name="${link_name}">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="wheel_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="1.57079632679 0 0"/>
+        <mass value="0.8"/>
+        <inertia ixx="0.002" ixy="0.0" ixz="0.0" iyy="0.002" iyz="0.0" izz="0.003"/>
+      </inertial>
+    </link>
+
+    <joint name="${joint_name}" type="continuous">
+      <parent link="${parent_link}"/>
+      <child link="${link_name}"/>
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="steered_corner_wheel" params="steer_joint steer_link wheel_joint wheel_link x y">
+    <link name="${steer_link}">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.025" length="0.040"/>
+        </geometry>
+        <material name="steer_blue"/>
+      </visual>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.25"/>
+        <inertia ixx="0.0002" ixy="0.0" ixz="0.0" iyy="0.0002" iyz="0.0" izz="0.0002"/>
+      </inertial>
+    </link>
+
+    <joint name="${steer_joint}" type="revolute">
+      <parent link="base_link"/>
+      <child link="${steer_link}"/>
+      <origin xyz="${x} ${y} ${-chassis_height_above_axle + steer_pivot_offset_z}" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${-steer_limit}" upper="${steer_limit}" effort="3.0" velocity="4.0"/>
+    </joint>
+
+    <xacro:drive_wheel
+      joint_name="${wheel_joint}"
+      link_name="${wheel_link}"
+      parent_link="${steer_link}"
+      x="0.0"
+      y="0.0"
+      z="${-steer_pivot_offset_z}"/>
+  </xacro:macro>
+
+  <!-- 4 Steered Corner Wheels -->
+  <xacro:steered_corner_wheel
+    steer_joint="front_steer_joint_left" steer_link="front_steer_link_left"
+    wheel_joint="front_wheel_joint_left" wheel_link="front_wheel_link_left"
+    x="${d3}" y="${d1}"/>
+  <xacro:steered_corner_wheel
+    steer_joint="rear_steer_joint_left" steer_link="rear_steer_link_left"
+    wheel_joint="rear_wheel_joint_left" wheel_link="rear_wheel_link_left"
+    x="${-d2}" y="${d1}"/>
+  <xacro:steered_corner_wheel
+    steer_joint="front_steer_joint_right" steer_link="front_steer_link_right"
+    wheel_joint="front_wheel_joint_right" wheel_link="front_wheel_link_right"
+    x="${d3}" y="${-d1}"/>
+  <xacro:steered_corner_wheel
+    steer_joint="rear_steer_joint_right" steer_link="rear_steer_link_right"
+    wheel_joint="rear_wheel_joint_right" wheel_link="rear_wheel_link_right"
+    x="${-d2}" y="${-d1}"/>
+
+  <!-- 2 Fixed Middle Drive Wheels -->
+  <xacro:drive_wheel
+    joint_name="middle_wheel_joint_left" link_name="middle_wheel_link_left"
+    parent_link="base_link" x="0.0" y="${d4}" z="${-chassis_height_above_axle}"/>
+  <xacro:drive_wheel
+    joint_name="middle_wheel_joint_right" link_name="middle_wheel_link_right"
+    parent_link="base_link" x="0.0" y="${-d4}" z="${-chassis_height_above_axle}"/>
+
+  <xacro:esp32_drive_imu_ros2_control config_file="$(arg config_file)"/>
+
+</robot>

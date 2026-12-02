@@ -32,10 +32,10 @@ rocker_bogie_controller:
 
     # Order: [left_front, left_back, right_front, right_back]
     steering_joints:
-      - front_wheel_joint_L
-      - rear_wheel_joint_L
-      - front_wheel_joint_R
-      - rear_wheel_joint_R
+      - front_steer_joint_left
+      - rear_steer_joint_left
+      - front_steer_joint_right
+      - rear_steer_joint_right
     steering_direction_signs: [1.0, 1.0, 1.0, 1.0]
 
     control_rate_hz: 50.0
