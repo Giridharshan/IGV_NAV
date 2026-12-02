@@ -18,22 +18,7 @@ This document explains how velocity commands travel from `/cmd_vel` to the ESP32
 
 ## 1. End-to-End Data Flow
 
-```mermaid
-flowchart TB
-    Cmd["/cmd_vel\n(Twist / TwistStamped)"] --> Ctrl["rocker_bogie_controller\n50 Hz IK + Steering Guard + Odometry"]
-    Ctrl -->|"/wheel_controller/commands\nFloat64MultiArray[6]"| WC["wheel_controller\n(JointGroupVelocityController)"]
-    Ctrl -.->|"/steering_controller/commands\nFloat64MultiArray[4]"| Future["Future 4-Steer Hardware"]
-
-    WC -->|"velocity cmd [rad/s]"| HW["Esp32DriveImuHardware\n(ros2_control @ 100 Hz)"]
-    HW -->|"COBS + CRC-16\nMSG_CONFIG / MSG_COMMAND"| USB["USB-CDC (/dev/ttyACM0 @ 921600)"]
-    USB <--> ESP["ESP32-S3 Firmware\nCore 0 (USB + IMU) · Core 1 (PID + Encoders)"]
-    USB -->|"COBS + CRC-16\nMSG_CONFIG_ACK / MSG_TELEMETRY"| HW
-
-    HW -->|"joint pos & vel"| JSB["joint_state_broadcaster\n-> /joint_states"]
-    HW -->|"quat, gyro, accel"| IMUB["imu_broadcaster\n-> IMUSensorBroadcaster"]
-    JSB -->|"/joint_states"| Ctrl
-    Ctrl -->|"/odom + odom->base_footprint TF"| Nav["Navigation / Visualization"]
-```
+![End-to-End Data Flow](images/data-flow.svg)
 
 ---
 
@@ -75,29 +60,7 @@ Communication between `rocker_bogie_hardware` and `esp32_s3_firmware` uses raw b
 
 ## 4. Startup Handshake & Runtime Auto-Recovery
 
-```mermaid
-sequenceDiagram
-    participant Host as ROS 2 (Esp32DriveImuHardware)
-    participant Core0 as ESP32-S3 Core 0 (Comms + IMU)
-    participant Core1 as ESP32-S3 Core 1 (PID + Encoders)
-
-    Note over Host,Core1: 1. Lifecycle on_configure()
-    Host->>Core0: MSG_CONFIG (0x03) — GPIOs, signs, PID, ticks_per_rev, IMU
-    Core0->>Core0: validate_config() + I2C IMU init
-    Core0->>Core1: Hand off next_cfg (wait up to 50 ms)
-    Core1->>Core1: Configure LEDC PWM + PCNT/ISR encoders
-    Core0-->>Host: MSG_CONFIG_ACK (0x04) — ACK_OK + config_crc32 + IMU info
-
-    Note over Host,Core1: 2. Lifecycle on_activate() + 100 Hz Loop
-    loop Every 10 ms
-        Host->>Core0: MSG_COMMAND (0x01) — CMD_FLAG_ENABLE_MOTORS + 6 rad/s targets
-        Core0-->>Host: MSG_TELEMETRY (0x02) — flags, active_config_crc32, ticks, vel, IMU
-    end
-
-    Note over Host,Core1: 3. Brownout / MCU Reset Auto-Recovery
-    Core0-->>Host: MSG_TELEMETRY (CONFIGURED=0 or CRC32 mismatch)
-    Host->>Core0: Automatically re-sends MSG_CONFIG (0x03)
-```
+![Startup Handshake and Runtime Auto-Recovery](images/handshake-sequence.svg)
 
 <br>
 

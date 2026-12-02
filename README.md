@@ -35,14 +35,7 @@ This workspace splits the rover stack into three clean layers:
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-    Teleop["Teleop / Nav2\n(/cmd_vel)"] --> Ctrl["rocker_bogie_control\n(IK, Steering Guard, /odom)"]
-    Ctrl -->|"Float64MultiArray\n/wheel_controller/commands"| RC["ros2_control\n(wheel_controller)"]
-    RC <-->|"100 Hz read() / write()"| HW["rocker_bogie_hardware\n(Esp32DriveImuHardware)"]
-    HW <-->|"USB-CDC 921600 baud\nCOBS + CRC-16-CCITT"| ESP["esp32_s3_firmware\n(Core 0 Comms/IMU · Core 1 PID/Encoders)"]
-    HW -->|"/joint_states · IMU state"| Ctrl
-```
+![System Architecture](docs/images/system-architecture.svg)
 
 <br>
 
