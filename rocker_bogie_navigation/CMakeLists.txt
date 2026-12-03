@@ -9,7 +9,7 @@ install(
 )
 
 install(
-  PROGRAMS scripts/odom_to_path.py
+  PROGRAMS scripts/odom_to_path.py scripts/eval_odom.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
