@@ -154,6 +154,26 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration('launch_nav2')),
     )
 
+    trajectory_ekf_node = Node(
+        package='rocker_bogie_navigation',
+        executable='odom_to_path.py',
+        name='odom_to_path',
+        output='screen',
+        parameters=[{'use_sim_time': use_sim_time}],
+        remappings=[('odom', '/odometry/filtered')],
+        condition=UnlessCondition(use_visual_odom),
+    )
+
+    trajectory_visual_node = Node(
+        package='rocker_bogie_navigation',
+        executable='odom_to_path.py',
+        name='odom_to_path',
+        output='screen',
+        parameters=[{'use_sim_time': use_sim_time}],
+        remappings=[('odom', '/odom')],
+        condition=IfCondition(use_visual_odom),
+    )
+
     return LaunchDescription([
         use_sim_time_arg,
         launch_camera_arg,
@@ -166,5 +186,7 @@ def generate_launch_description():
         rgbd_odom_node,
         rtabmap_ekf_node,
         rtabmap_visual_node,
+        trajectory_ekf_node,
+        trajectory_visual_node,
         nav2_launch,
     ])
