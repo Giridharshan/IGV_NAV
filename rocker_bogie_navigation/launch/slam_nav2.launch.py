@@ -91,7 +91,7 @@ def generate_launch_description():
             'publish_tf': True,
             'approx_sync': True,
             'approx_sync_max_interval': 0.05,
-            'wait_imu_to_init': True,
+            'wait_imu_to_init': False,
             'Odom/ImageDecimation': '2',
             'Vis/MaxFeatures': '400',
             'OdomF2M/MaxSize': '1000',
