@@ -24,7 +24,9 @@ def kin(geom: RoverGeometry) -> RockerBogieKinematics:
 
 
 @pytest.mark.parametrize('speed', [0.5, -0.4])
-def test_straight_drive_rep103_signs(kin: RockerBogieKinematics, geom: RoverGeometry, speed: float):
+def test_straight_drive_rep103_signs(
+    kin: RockerBogieKinematics, geom: RoverGeometry, speed: float
+):
     out = kin.twist_to_commands(speed, 0.0)
     expected_omega = speed / geom.wheel_radius
     assert out.mode == 'straight'

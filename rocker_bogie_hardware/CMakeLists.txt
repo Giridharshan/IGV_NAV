@@ -17,6 +17,7 @@ add_library(rocker_bogie_hardware SHARED
   src/hardware_config.cpp
   src/serial_port.cpp
   src/esp32_drive_imu_hardware.cpp
+  src/st3215_steering_hardware.cpp
 )
 
 target_compile_features(rocker_bogie_hardware PUBLIC cxx_std_17)
@@ -76,6 +77,15 @@ if(BUILD_TESTING)
   )
   target_compile_features(test_hardware_plugin PUBLIC cxx_std_17)
   target_link_libraries(test_hardware_plugin
+    rocker_bogie_hardware
+    util
+  )
+
+  ament_add_gtest(test_st3215_steering
+    test/test_st3215_steering.cpp
+  )
+  target_compile_features(test_st3215_steering PUBLIC cxx_std_17)
+  target_link_libraries(test_st3215_steering
     rocker_bogie_hardware
     util
   )

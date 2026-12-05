@@ -1,8 +1,8 @@
-# Rocker-Bogie Rover Control & ESP32-S3 Hardware Stack
+# Rocker-Bogie Rover Control & Navigation Stack
 
-A modular **ROS 2 Jazzy** + **ESP32-S3** robotics stack for a 6-wheel rocker-bogie rover.
+A modular **ROS 2 Jazzy** + **ESP32-S3** stack for a 6-wheel, 4-corner-steer rocker-bogie rover.
 
-It bridges high-level `/cmd_vel` velocity commands all the way down to closed-loop wheel PID control, quadrature encoder feedback, and I2C IMU sensing over a reliable binary USB-CDC link—with **zero-reflash YAML configuration**.
+It covers the full pipeline from `/cmd_vel` and outdoor navigation (RealSense D435i, 3D EKF, RTAB-Map, Nav2) down to `ros2_control` drive/steering plugins and closed-loop wheel PID on the ESP32-S3.
 
 ---
 
@@ -20,27 +20,68 @@ It bridges high-level `/cmd_vel` velocity commands all the way down to closed-lo
 
 ## What This Repository Does
 
-This workspace splits the rover stack into three clean layers:
+1. **Robot Description (`rocker_bogie_description`)**  
+   Standalone URDF/Xacro model with the 6 drive wheels, 4 corner steering pivots (`*_steer_joint_*`), and RealSense D435i / IMU frames.
 
-1. **Kinematics & High-Level Control (`rocker_bogie_control`)**  
-   Converts `/cmd_vel` (`Twist` or `TwistStamped`) into 6 wheel angular velocities and 4 Ackermann/point-turn steering angles, enforces steering-alignment & acceleration guards, and computes wheel odometry (`/odom` + TF).
+2. **Kinematics & High-Level Control (`rocker_bogie_control`)**  
+   Converts `/cmd_vel` (`Twist` or `TwistStamped`) into 6 wheel angular velocities and 4 Ackermann/point-turn steering angles, enforces steering-alignment & acceleration guards, and computes wheel odometry (`/odom`).
 
-2. **`ros2_control` Hardware Plugin & Bringup (`rocker_bogie_hardware`)**  
-   Pushes GPIO pins, motor/encoder direction signs, PID gains, and IMU configuration from YAML to the ESP32-S3 at startup, then runs a 100 Hz `read()` / `write()` loop exposing all 6 wheels and the IMU to `ros2_control`.
+3. **`ros2_control` Hardware Plugins (`rocker_bogie_hardware`)**  
+   - `Esp32DriveImuHardware`: pushes pins, signs, PID gains, and IMU config from YAML to the ESP32-S3 at startup and runs a 100 Hz `read()` / `write()` loop.  
+   - `St3215SteeringHardware`: drives 4 Waveshare/Feetech ST3215 serial bus steering servos over `/dev/servo_bus` at 1 Mbps (enabled via `enable_steering:=true`).
 
-3. **Real-Time Microcontroller Firmware (`esp32_s3_firmware`)**  
-   Runs a dual-core FreeRTOS loop on an ESP32-S3: Core 0 handles framed USB-CDC communication and I2C IMU polling, while Core 1 runs a deterministic 100 Hz closed-loop velocity PID + feedforward controller across 6 motors and 6 quadrature encoders.
+4. **Perception, EKF, SLAM & Nav2 (`rocker_bogie_navigation`)**  
+   Brings up the RealSense D435i + Madgwick IMU filter + `robot_localization` 3D EKF (`sensors_ekf.launch.py`), plus RTAB-Map RGB-D SLAM and outdoor Nav2 (`SmacPlannerHybrid` + `MPPIController`) via `slam_nav2.launch.py`.
+
+5. **Real-Time Microcontroller Firmware (`esp32_s3_firmware`)**  
+   Dual-core FreeRTOS loop on the ESP32-S3: Core 0 handles framed USB-CDC communication and optional I2C IMU polling, while Core 1 runs a 100 Hz closed-loop velocity PID + feedforward controller across 6 motors and 6 quadrature encoders.
 
 ---
 
 ## System Architecture
 
-![System Architecture](docs/images/system-architecture.svg)
+```mermaid
+flowchart LR
+    subgraph Nav["rocker_bogie_navigation"]
+        D435["RealSense D435i\nRGB-D + /camera/camera/imu"]
+        IMU["imu_filter_madgwick\n/imu/data (200 Hz)"]
+        EKF["robot_localization EKF\n/odometry/filtered + TF"]
+        SLAM["rtabmap_slam\n/map + /cloud_map"]
+        NAV2["Nav2 (SmacHybrid + MPPI)\n/cmd_vel"]
+        D435 --> IMU --> EKF
+        D435 --> SLAM
+        D435 --> NAV2
+        EKF --> SLAM --> NAV2
+        EKF --> NAV2
+    end
+
+    subgraph Control["rocker_bogie_control"]
+        CTRL["rocker_bogie_controller\nAckermann + Point-Turn + Guard"]
+    end
+
+    subgraph Hardware["rocker_bogie_hardware (ros2_control 100 Hz)"]
+        ESP_HW["Esp32DriveImuHardware\n/dev/ttyACM0 (USB-CDC COBS)"]
+        ST_HW["St3215SteeringHardware\n/dev/servo_bus (1 Mbps)"]
+    end
+
+    subgraph Physical["Physical Hardware"]
+        ESP["ESP32-S3\n6x Motor PID + Encoders"]
+        ST["4x Waveshare ST3215\nCorner Steering Servos"]
+    end
+
+    DESC["rocker_bogie_description\nURDF/Xacro + D435i & Steering TF"] -.-> Hardware
+    NAV2 -->|"/cmd_vel"| CTRL
+    CTRL -->|"/wheel_controller/commands"| ESP_HW
+    CTRL -->|"/steering_controller/commands"| ST_HW
+    CTRL -->|"/odom"| EKF
+    ESP_HW <--> ESP
+    ST_HW <--> ST
+```
 
 <br>
 
 > [!NOTE]
-> **Current Hardware Scope:** `rocker_bogie_hardware` currently wires the **6 drive wheels** (`wheel_controller`) and **IMU** (`imu_broadcaster`) into `ros2_control`. `rocker_bogie_control` already calculates and publishes `/steering_controller/commands` alongside `/wheel_controller/commands` so 4-corner steering servos can be added cleanly later.
+> **Steering Toggle:** `hardware.launch.py` defaults to `enable_steering:=false` (6-wheel differential mode) for initial bringup. Pass `enable_steering:=true` to enable the 4 ST3215 corner steering servos via `St3215SteeringHardware`.
 
 ---
 
@@ -49,8 +90,10 @@ This workspace splits the rover stack into three clean layers:
 | Folder | Build System | Purpose | Package Docs |
 | :--- | :--- | :--- | :--- |
 | `esp32_s3_firmware/` | PlatformIO (`espressif32`) | ESP32-S3 FreeRTOS motor PID, encoders, IMU, and USB-CDC binary protocol | [esp32_s3_firmware/README.md](esp32_s3_firmware/README.md) |
-| `rocker_bogie_hardware/` | ROS 2 (`ament_cmake`) | C++ `ros2_control` `SystemInterface`, serial driver, URDF/xacro, and bringup launch | [rocker_bogie_hardware/README.md](rocker_bogie_hardware/README.md) |
+| `rocker_bogie_description/` | ROS 2 (`ament_cmake`) | Standalone URDF/Xacro geometry, steering pivots, and D435i mount | — |
+| `rocker_bogie_hardware/` | ROS 2 (`ament_cmake`) | C++ `ros2_control` plugins (ESP32 drive/IMU + ST3215 steering) and bringup | [rocker_bogie_hardware/README.md](rocker_bogie_hardware/README.md) |
 | `rocker_bogie_control/` | ROS 2 (`ament_python`) | Inverse kinematics, steering guard, rate limiter, odometry, and controller node | [rocker_bogie_control/README.md](rocker_bogie_control/README.md) |
+| `rocker_bogie_navigation/` | ROS 2 (`ament_cmake`) | RealSense D435i, Madgwick IMU filter, 3D EKF, RTAB-Map SLAM, and outdoor Nav2 | — |
 | `docs/` | Markdown | Dedicated guides for new-device setup, protocol, tuning, and conveniences | [docs/](docs/setup-new-device.md) |
 
 ---
@@ -99,12 +142,28 @@ source install/setup.bash
 ### 3. Launch Hardware + Controller
 
 ```bash
+# Drive-only bringup (default)
 ros2 launch rocker_bogie_hardware hardware.launch.py
+
+# With 4-corner ST3215 steering + external EKF publishing odom TF
+ros2 launch rocker_bogie_hardware hardware.launch.py enable_steering:=true publish_odom_tf:=false
 ```
 
 <br>
 
-### 4. Teleoperate from a Second Terminal
+### 4. Launch Sensors, EKF, SLAM & Nav2 (Second Terminal)
+
+```bash
+# D435i + Madgwick + 3D EKF only
+ros2 launch rocker_bogie_navigation sensors_ekf.launch.py
+
+# Full RTAB-Map SLAM + Outdoor Nav2 (add launch_nav2:=false for mapping only)
+ros2 launch rocker_bogie_navigation slam_nav2.launch.py
+```
+
+<br>
+
+### 5. Teleoperate (Third Terminal)
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -127,7 +186,7 @@ A few highlights designed to save hardware iteration time (see **[Conveniences, 
 
 ---
 
-## Planned / Next Steps
+## Validation Status
 
-- **4-Wheel Steering Servo Integration:** Add a steering hardware interface / controller subscribing to `/steering_controller/commands` and publishing steering positions into `/joint_states` so the rover transitions from fixed-wheel differential turning to full Ackermann and point-turn steering.
-- **Sensor Fusion & Navigation (Nav2 / EKF):** Fuse `/odom` and `imu_broadcaster` telemetry via `robot_localization` (`publish_tf: false` in `rover_params.yaml`) and integrate Nav2 autonomous navigation.
+- **Bench-verified:** `rocker_bogie_hardware` C++ PTY tests (ESP32-S3 + ST3215), `rocker_bogie_control` kinematics/node `pytest` suite, live D435i + Madgwick (`/imu/data` at 200 Hz), and RTAB-Map/Nav2 (`SmacPlannerHybrid` + `MPPIController`) launch smoke check.
+- **Pending chassis fabrication:** full-rover `/odometry/filtered` drive test, ST3215 `center_ticks` calibration, and outdoor Nav2 field tuning.

@@ -21,9 +21,8 @@ Because hardware configuration is pushed from the ROS 2 host to the ESP32-S3 on 
 | :--- | :--- | :--- |
 | [`rocker_bogie_hardware/config/esp32_hardware_params.yaml`](../rocker_bogie_hardware/config/esp32_hardware_params.yaml) | Serial port, ESP32-S3 GPIOs, encoder ticks, motor/encoder signs, PID gains, watchdog, IMU settings | No with `--symlink-install` (else `colcon build`) |
 | [`rocker_bogie_control/config/rover_params.yaml`](../rocker_bogie_control/config/rover_params.yaml) | Rover geometry (`d1..d4`, `wheel_radius`), Ackermann limits, topics, steering guard, odometry/TF | No with `--symlink-install` (else `colcon build`) |
-| [`rocker_bogie_hardware/config/hardware_controllers.yaml`](../rocker_bogie_hardware/config/hardware_controllers.yaml) | `controller_manager` rate (`100 Hz`), `wheel_controller`, `imu_broadcaster` (loaded by `hardware.launch.py`) | No with `--symlink-install` |
-| [`rocker_bogie_control/config/controllers.yaml`](../rocker_bogie_control/config/controllers.yaml) | Reference template including `steering_controller` for a future 6-drive / 4-steer setup (not loaded by `hardware.launch.py`) | No with `--symlink-install` |
-| [`rocker_bogie_hardware/urdf/rover.urdf.xacro`](../rocker_bogie_hardware/urdf/rover.urdf.xacro) | Physical URDF link dimensions and wheel joint definitions | No with `--symlink-install` |
+| [`rocker_bogie_hardware/config/hardware_controllers.yaml`](../rocker_bogie_hardware/config/hardware_controllers.yaml) | `controller_manager` rate (`100 Hz`), `wheel_controller`, `steering_controller`, `imu_broadcaster` (loaded by `hardware.launch.py`) | No with `--symlink-install` |
+| [`rocker_bogie_description/urdf/rover.urdf.xacro`](../rocker_bogie_description/urdf/rover.urdf.xacro) | Physical URDF link dimensions, steering pivots, and D435i camera mount | No with `--symlink-install` |
 
 > **Tip:** Building once with `colcon build --symlink-install` lets YAML/launch/Python edits take effect on the next `ros2 launch` without rebuilding.
 
@@ -119,7 +118,7 @@ All parameters sit under `rocker_bogie_controller.ros__parameters`:
 | `rover.linear_deadband` | `0.001` m/s | Threshold below which `linear.x` is treated as `0` |
 | `rover.angular_deadband` | `0.001` rad/s | Threshold below which `angular.z` is treated as `0` |
 
-> **Important:** If you change `d1`, `d2`, `d3`, `d4`, or `wheel_radius`, update the matching `<xacro:property>` values at the top of `rocker_bogie_hardware/urdf/rover.urdf.xacro` as well.
+> **Important:** If you change `d1`, `d2`, `d3`, `d4`, or `wheel_radius`, update the matching `<xacro:property>` values at the top of `rocker_bogie_description/urdf/rover.urdf.xacro` as well.
 
 <br>
 

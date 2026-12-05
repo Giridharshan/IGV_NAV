@@ -172,3 +172,18 @@ git sparse-checkout add esp32_s3_firmware
 # Or check out the entire repository
 git sparse-checkout disable
 ```
+
+---
+
+## 8. Shared Pi Git Workflow (Team Dev)
+
+Since multiple devs share the `rover` user on `igvpi`, do not store personal GitHub tokens or SSH keys globally on the Pi.
+
+- `origin` (`rignitc/IGV_NAV`) uses a repo-only SSH deploy key (`~/.ssh/igv_nav_deploy` via `Host github-igv-nav` in `~/.ssh/config`). `upstream` points to `Giridharshan/IGV_NAV`.
+- Repo-local `user.name` / `user.email` is set to `igvpi` as a fallback. When you commit your own changes, pass `--author`:
+  ```bash
+  git add -A
+  git commit --author="Your Name <you@example.com>" -m "short summary of change"
+  git push -u origin <your-branch>
+  ```
+- Work on a short feature branch per task (e.g. `cleanup-urdf-joints`, `st3215-steering`), test locally, then open a PR into `rignitc/IGV_NAV:main` (and sync from `upstream` with `git fetch upstream`).

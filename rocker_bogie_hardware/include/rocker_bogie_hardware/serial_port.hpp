@@ -29,6 +29,9 @@ public:
   /// Writes all bytes, retrying short writes / EAGAIN up to `timeout_ms`.
   bool write_bytes(const uint8_t * data, std::size_t length, int timeout_ms = 10);
 
+  /// Reads up to `max_len` raw bytes, waiting up to `timeout_ms` for at least 1 byte.
+  std::size_t read_bytes(uint8_t * dst, std::size_t max_len, int timeout_ms = 5);
+
   /// Non-blocking drain of all available bytes; invokes `cb` for every valid CRC-checked COBS frame.
   std::size_t drain_frames(const FrameCallback & cb);
 

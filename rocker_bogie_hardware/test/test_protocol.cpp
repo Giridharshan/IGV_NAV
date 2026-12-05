@@ -136,7 +136,7 @@ TEST(HardwareConfigTest, LoadsShippedDefaultYaml)
   std::string err;
   ASSERT_TRUE(load_hardware_config_from_yaml(yaml_path, cfg, err)) << err;
   EXPECT_EQ(cfg.serial_port, "/dev/ttyACM0");
-  EXPECT_EQ(cfg.esp_cfg.imu_type, IMU_AUTO);
+  EXPECT_EQ(cfg.esp_cfg.imu_type, IMU_NONE);
   EXPECT_GT(cfg.esp_cfg.ticks_per_rev, 0.0f);
 #else
   GTEST_SKIP() << "SOURCE_DIR not defined";

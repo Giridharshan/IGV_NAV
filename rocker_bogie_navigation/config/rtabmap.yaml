@@ -1,0 +1,25 @@
+rtabmap:
+  ros__parameters:
+    frame_id: "base_footprint"
+    odom_frame_id: "odom"
+    map_frame_id: "map"
+    publish_tf: true
+    subscribe_depth: true
+    subscribe_rgb: true
+    subscribe_scan: false
+    subscribe_odom_info: false
+    approx_sync: true
+    sync_queue_size: 20
+    topic_queue_size: 20
+
+    # Outdoor terrain / slope-tolerant 2D projection from RGB-D
+    Rtabmap/DetectionRate: "1.0"
+    Grid/FromDepth: "true"
+    Grid/NormalsSegmentation: "true"
+    Grid/MaxGroundAngle: "45"
+    Grid/MaxObstacleHeight: "1.2"
+    Grid/MinClusterSize: "10"
+    Grid/RangeMax: "4.5"
+    Grid/CellSize: "0.05"
+    Mem/IncrementalMemory: "true"
+    Mem/InitWMWithAllNodes: "false"

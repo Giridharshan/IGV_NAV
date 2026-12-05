@@ -31,6 +31,8 @@ speed_t to_termios_baud(int baud_rate)
       return B460800;
     case 921600:
       return B921600;
+    case 1000000:
+      return B1000000;
     default:
       return B115200;
   }
@@ -132,6 +134,46 @@ bool SerialPort::write_bytes(const uint8_t * data, std::size_t length, int timeo
     return false;
   }
   return true;
+}
+
+std::size_t SerialPort::read_bytes(uint8_t * dst, std::size_t max_len, int timeout_ms)
+{
+  if (fd_ < 0 || dst == nullptr || max_len == 0) {
+    return 0;
+  }
+
+  std::size_t total = 0;
+  const auto deadline =
+    std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms);
+
+  while (total < max_len) {
+    const auto now = std::chrono::steady_clock::now();
+    const int remaining_ms = static_cast<int>(
+      std::chrono::duration_cast<std::chrono::milliseconds>(deadline - now).count());
+    if (remaining_ms <= 0 && total > 0) {
+      break;
+    }
+
+    struct pollfd pfd {};
+    pfd.fd = fd_;
+    pfd.events = POLLIN;
+    const int wait_ms = total == 0 ? (remaining_ms > 0 ? remaining_ms : 0) : 1;
+    const int pr = ::poll(&pfd, 1, wait_ms);
+    if (pr <= 0) {
+      break;
+    }
+
+    const ssize_t n = ::read(fd_, dst + total, max_len - total);
+    if (n > 0) {
+      total += static_cast<std::size_t>(n);
+      continue;
+    }
+    if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)) {
+      continue;
+    }
+    break;
+  }
+  return total;
 }
 
 void SerialPort::process_byte(uint8_t byte, const FrameCallback & cb)

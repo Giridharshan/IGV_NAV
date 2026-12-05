@@ -9,10 +9,6 @@ from geometry_msgs.msg import TransformStamped, Twist, TwistStamped
 from nav_msgs.msg import Odometry
 import rclpy
 from rclpy.node import Node
-from sensor_msgs.msg import JointState
-from std_msgs.msg import Float64MultiArray
-import tf2_ros
-
 from rocker_bogie_control.kinematics import (
     OdometryState,
     RockerBogieKinematics,
@@ -20,6 +16,9 @@ from rocker_bogie_control.kinematics import (
     SteeringAngles,
     WheelVelocities,
 )
+from sensor_msgs.msg import JointState
+from std_msgs.msg import Float64MultiArray
+import tf2_ros
 
 
 _DEFAULT_WHEEL_JOINTS = [
@@ -31,10 +30,10 @@ _DEFAULT_WHEEL_JOINTS = [
     'rear_wheel_joint_right',
 ]
 _DEFAULT_STEERING_JOINTS = [
-    'front_wheel_joint_L',
-    'rear_wheel_joint_L',
-    'front_wheel_joint_R',
-    'rear_wheel_joint_R',
+    'front_steer_joint_left',
+    'rear_steer_joint_left',
+    'front_steer_joint_right',
+    'rear_steer_joint_right',
 ]
 _DEFAULT_POSE_COV_DIAG = [0.01, 0.01, 1e6, 1e6, 1e6, 0.03]
 _DEFAULT_TWIST_COV_DIAG = [0.01, 1e6, 1e6, 1e6, 1e6, 0.03]
@@ -358,8 +357,11 @@ class RockerBogieControllerNode(Node):
         if steering is not None:
             self._measured_steering = steering
 
-        if not self.enable_odometry or steering is None or wheels is None:
+        if not self.enable_odometry or wheels is None:
             return None
+
+        # Fall back to straight (0.0 rad) steering when running in drive-only mode.
+        steering_for_odom = steering if steering is not None else SteeringAngles()
 
         msg_stamp_ns = msg.header.stamp.sec * 1_000_000_000 + msg.header.stamp.nanosec
         stamp_ns = msg_stamp_ns if msg_stamp_ns > 0 else now_ns
@@ -371,7 +373,7 @@ class RockerBogieControllerNode(Node):
                 dt = raw_dt
         self._last_odom_time_ns = stamp_ns
 
-        linear_x, angular_z = self.kin.compute_body_twist(wheels, steering)
+        linear_x, angular_z = self.kin.compute_body_twist(wheels, steering_for_odom)
         self._odom_state.step(linear_x, angular_z, dt)
 
         qz = math.sin(0.5 * self._odom_state.yaw)
