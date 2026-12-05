@@ -236,3 +236,26 @@ def test_stamped_twist_mode():
         executor.shutdown()
         probe.destroy_node()
         node.destroy_node()
+
+
+def test_odom_publishes_without_steering_joints():
+    node = RockerBogieControllerNode(
+        parameter_overrides=[
+            Parameter('odom_topic', value='/odom_no_steer_test'),
+            Parameter('publish_tf', value=False),
+        ]
+    )
+    try:
+        wheel_fb = {name: 0.3 / 0.075 for name in node.wheel_joints}
+        odom0 = node.process_joint_state(
+            _make_joint_state(wheel_fb, {}, sec=1), now_ns=1_000_000_000
+        )
+        odom1 = node.process_joint_state(
+            _make_joint_state(wheel_fb, {}, sec=1, nanosec=200_000_000),
+            now_ns=1_200_000_000,
+        )
+        assert odom0 is not None and odom1 is not None
+        assert odom1.twist.twist.linear.x == pytest.approx(0.3, abs=1e-4)
+        assert odom1.pose.pose.position.x == pytest.approx(0.06, abs=1e-4)
+    finally:
+        node.destroy_node()

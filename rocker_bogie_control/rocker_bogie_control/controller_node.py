@@ -357,8 +357,11 @@ class RockerBogieControllerNode(Node):
         if steering is not None:
             self._measured_steering = steering
 
-        if not self.enable_odometry or steering is None or wheels is None:
+        if not self.enable_odometry or wheels is None:
             return None
+
+        # Fall back to straight (0.0 rad) steering when running in drive-only mode.
+        steering_for_odom = steering if steering is not None else SteeringAngles()
 
         msg_stamp_ns = msg.header.stamp.sec * 1_000_000_000 + msg.header.stamp.nanosec
         stamp_ns = msg_stamp_ns if msg_stamp_ns > 0 else now_ns
@@ -370,7 +373,7 @@ class RockerBogieControllerNode(Node):
                 dt = raw_dt
         self._last_odom_time_ns = stamp_ns
 
-        linear_x, angular_z = self.kin.compute_body_twist(wheels, steering)
+        linear_x, angular_z = self.kin.compute_body_twist(wheels, steering_for_odom)
         self._odom_state.step(linear_x, angular_z, dt)
 
         qz = math.sin(0.5 * self._odom_state.yaw)
