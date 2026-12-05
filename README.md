@@ -40,7 +40,43 @@ It covers the full pipeline from `/cmd_vel` and outdoor navigation (RealSense D4
 
 ## System Architecture
 
-![System Architecture](docs/images/system-architecture.svg)
+```mermaid
+flowchart LR
+    subgraph Nav["rocker_bogie_navigation"]
+        D435["RealSense D435i<br/>RGB-D + /camera/camera/imu"]
+        IMU["imu_filter_madgwick<br/>/imu/data (200 Hz)"]
+        EKF["robot_localization (EKF)<br/>/odometry/filtered + TF"]
+        SLAM["rtabmap_slam<br/>/map + /cloud_map"]
+        NAV2["Nav2 (SmacHybrid + MPPI)<br/>/cmd_vel"]
+        D435 --> IMU --> EKF
+        D435 --> SLAM
+        D435 --> NAV2
+        EKF --> SLAM --> NAV2
+        EKF --> NAV2
+    end
+
+    subgraph Control["rocker_bogie_control"]
+        CTRL["rocker_bogie_controller<br/>Ackermann + Point-Turn + Guard"]
+    end
+
+    subgraph Hardware["rocker_bogie_hardware (ros2_control 100 Hz)"]
+        ESP_HW["Esp32DriveImuHardware<br/>/dev/ttyACM0 (USB-CDC COBS)"]
+        ST_HW["St3215SteeringHardware<br/>/dev/servo_bus (1 Mbps)"]
+    end
+
+    subgraph Physical["Physical Hardware"]
+        ESP["ESP32-S3<br/>6x Motor PID + Encoders"]
+        ST["4x Waveshare ST3215<br/>Corner Steering Servos"]
+    end
+
+    DESC["rocker_bogie_description<br/>URDF/Xacro + D435i & Steering TF"] -.-> Hardware
+    NAV2 -->|/cmd_vel| CTRL
+    CTRL -->|/wheel_controller/commands| ESP_HW
+    CTRL -->|/steering_controller/commands| ST_HW
+    CTRL -->|/odom| EKF
+    ESP_HW <--> ESP
+    ST_HW <--> ST
+```
 
 <br>
 
