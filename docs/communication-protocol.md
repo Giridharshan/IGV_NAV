@@ -41,12 +41,12 @@ Every 6-wheel array across YAML, C++, Python, and firmware uses the exact same i
 
 | Index | Wheel Joint Name | Code Label | Steering Joint (Controller Output) |
 | :---: | :--- | :---: | :--- |
-| `0` | `front_wheel_joint_left` | `FL` | `front_wheel_joint_L` |
+| `0` | `front_wheel_joint_left` | `FL` | `front_steer_joint_left` |
 | `1` | `middle_wheel_joint_left` | `ML` | *(fixed)* |
-| `2` | `rear_wheel_joint_left` | `RL` | `rear_wheel_joint_L` |
-| `3` | `front_wheel_joint_right` | `FR` | `front_wheel_joint_R` |
+| `2` | `rear_wheel_joint_left` | `RL` | `rear_steer_joint_left` |
+| `3` | `front_wheel_joint_right` | `FR` | `front_steer_joint_right` |
 | `4` | `middle_wheel_joint_right` | `MR` | *(fixed)* |
-| `5` | `rear_wheel_joint_right` | `RR` | `rear_wheel_joint_R` |
+| `5` | `rear_wheel_joint_right` | `RR` | `rear_steer_joint_right` |
 
 ---
 
